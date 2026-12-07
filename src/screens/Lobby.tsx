@@ -7,7 +7,6 @@ import {
   ALL_SPECIALS, BASIC_SPECIALS, EVIL_COUNT, MAX_PLAYERS, MIN_PLAYERS, TEAM, recommendedSpecials, validateSpecials,
   type SpecialRole,
 } from '../../shared/rules.ts';
-import { Ransom } from '../ui/Ransom.tsx';
 import { Hood, SoundToggle, seatColor, Glyphs } from '../ui/bits.tsx';
 import { Check, Copy, Crown, Door } from '../ui/Icons.tsx';
 import { RulesButton } from '../ui/Rules.tsx';
@@ -61,7 +60,9 @@ export function Lobby() {
       <section className="relative z-10 mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="label mb-3">Room code · speak it aloud</p>
-          <Ransom text={room.code} size="clamp(3rem,10vw,6rem)" seed={room.code.charCodeAt(0)} />
+          <p className="flex items-baseline gap-3 font-display text-[clamp(3rem,10vw,6rem)] uppercase leading-none tracking-[.06em]">
+            {room.code}<span className="font-jp text-[.3em] tracking-normal text-blood">合言葉</span>
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn btn-cream" onClick={copy}>

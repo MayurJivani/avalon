@@ -5,7 +5,6 @@ import { TEAM } from '../../shared/rules.ts';
 import { useStore } from '../store.ts';
 import { play } from '../sound.ts';
 import { Card } from '../ui/Card.tsx';
-import { Ransom } from '../ui/Ransom.tsx';
 import { Glyphs, SoundToggle } from '../ui/bits.tsx';
 import { Check, Cross, Skull } from '../ui/Icons.tsx';
 import { Countdown } from './Assassination.tsx';
@@ -87,9 +86,7 @@ export function Results({ room, me }: { room: RoomView; me: string }) {
               <motion.p className={`font-jp text-[clamp(2rem,8vw,4rem)] ${good ? 'text-[#8a6d16]' : 'text-blood'}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 {good ? 'アーサーの勝利' : 'モードレッドの勝利'}
               </motion.p>
-              <div className="mt-2 flex justify-center">
-                <Ransom text={good ? 'ARTHUR PREVAILS' : 'MORDRED REIGNS'} size="clamp(2.2rem,8vw,5.5rem)" seed={good ? 3 : 9} className="justify-center" />
-              </div>
+              <h1 className="mt-2 font-display text-[clamp(2.2rem,8vw,5.5rem)] uppercase leading-[.9]">{good ? 'Arthur prevails' : 'Mordred reigns'}</h1>
               <motion.p className={`mx-auto mt-5 max-w-[50ch] text-lg ${good ? 'text-[#3d3424]' : 'text-bone'}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
                 {g.reason}
               </motion.p>
@@ -134,7 +131,7 @@ export function Results({ room, me }: { room: RoomView; me: string }) {
                     <li key={i} className={`flex items-center justify-between gap-3 px-3 py-2 ${q.result === 'success' ? 'bg-[#9fbf7a] text-ink' : q.result === 'fail' ? 'bg-crimson text-[#fff4ea]' : good ? 'bg-black/5' : 'bg-white/5'}`}>
                       <span className="shrink-0 whitespace-nowrap font-display text-xl uppercase">Quest {i + 1}</span>
                       <span className="text-sm">{q.team ? q.team.map(names).join(', ') : 'Not attempted'}</span>
-                      <span className="shrink-0 whitespace-nowrap font-display uppercase">{q.result ? `${q.result} · ${q.fails} fail${q.fails === 1 ? '' : 's'}` : '—'}</span>
+                      <span className="shrink-0 whitespace-nowrap font-display uppercase">{q.result ? `${q.result} · ${q.fails} fail${q.fails === 1 ? '' : 's'}` : ''}</span>
                     </li>
                   ))}
                 </ol>

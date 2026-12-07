@@ -2,7 +2,6 @@ import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { useStore } from '../store.ts';
 import { play } from '../sound.ts';
-import { Ransom } from '../ui/Ransom.tsx';
 import { Glyphs, SoundToggle, Barcode } from '../ui/bits.tsx';
 import { GLYPHS } from '../ui/Icons.tsx';
 import { RulesButton } from '../ui/Rules.tsx';
@@ -103,7 +102,14 @@ export function Landing() {
           </motion.h1>
 
           <div className="relative z-20 mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-            <Ransom text="LOYALTY IS A LIE." size="clamp(1.6rem,4.4vw,3.2rem)" seed={4} delay={1.1} />
+            <motion.p
+              className="flex items-baseline gap-3 font-display text-[clamp(1.6rem,4.4vw,3.2rem)] uppercase leading-none"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease, delay: 1.1 }}
+            >
+              <span className="font-jp text-[.5em] text-blood">忠誠は嘘</span>Loyalty is a lie.
+            </motion.p>
           </div>
         </div>
 

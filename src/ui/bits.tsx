@@ -83,7 +83,7 @@ export function ErrorSlip() {
           onAnimationComplete={() => setTimeout(clearError, 4200)}
         >
           <span className="flex-1 font-semibold">{error}</span>
-          <button className="grid h-9 w-9 place-items-center" onClick={clearError} aria-label="Dismiss"><Cross size={18} /></button>
+          <button className="grid h-11 w-11 place-items-center" onClick={clearError} aria-label="Dismiss"><Cross size={18} /></button>
         </motion.div>
       )}
     </AnimatePresence>

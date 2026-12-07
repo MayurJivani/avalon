@@ -45,7 +45,7 @@ function QuestTrack({ g, names }: { g: PublicGame; names: (id: string) => string
                   <span className="absolute -right-1 -top-1 bg-blood px-1 font-display text-[.65rem] uppercase leading-tight text-[#fff4ea]" title="Two fail cards needed">2×</span>
                 )}
               </motion.div>
-              <span className="mt-1 text-[.65rem] font-bold uppercase tracking-wider text-dim">
+              <span className="mt-1 text-xs font-bold uppercase tracking-wider text-dim">
                 {q.result ? `${q.fails} fail${q.fails === 1 ? '' : 's'}` : `Quest ${i + 1}`}
               </span>
             </li>
@@ -55,7 +55,7 @@ function QuestTrack({ g, names }: { g: PublicGame; names: (id: string) => string
       <div className="mt-3 flex items-center justify-between gap-3 text-sm">
         <span className="flex items-center gap-1.5 text-bone"><Crown size={16} className="text-yolk" /> <b className="font-gothic text-lg text-cream">{names(g.leader)}</b> leads</span>
         <span className="flex items-center gap-2" aria-label={`${g.rejects} of 5 teams rejected`}>
-          <span className="label !text-[.62rem]">Rejected</span>
+          <span className="label">Rejected</span>
           {[0, 1, 2, 3, 4].map((i) => (
             <motion.span
               key={i}
@@ -131,7 +131,7 @@ function Seat({ m, index, g, me, secret, selected, selectable, onPick }: SeatPro
       </motion.div>
       <div className="mt-1 flex items-baseline gap-1">
         <span className={`truncate font-gothic text-lg leading-tight ${m.id === me ? 'text-lime' : 'text-cream'}`}>{m.name}</span>
-        {m.id === me && <span className="label !text-[.55rem]">you</span>}
+        {m.id === me && <span className="label">you</span>}
       </div>
     </motion.button>
   );
@@ -428,7 +428,7 @@ export function Board({ room, me, secret }: { room: RoomView; me: string; secret
           </LayoutGroup>
 
           {/* action */}
-          <div className="sticky bottom-0 z-20 -mx-3 border-t-2 border-plum bg-ink/95 px-3 py-4 backdrop-blur md:static md:mx-0 md:border-2 md:bg-soot md:p-6">
+          <div className="sticky bottom-0 z-20 -mx-3 border-t-2 border-plum bg-ink/95 px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:border-2 md:bg-soot md:p-6">
             <AnimatePresence mode="wait"><Dock g={g} me={me} secret={secret} names={names} pick={pick} clearPick={() => setPick([])} /></AnimatePresence>
           </div>
         </div>

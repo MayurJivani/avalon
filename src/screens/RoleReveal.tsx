@@ -73,7 +73,7 @@ export function RoleReveal({ secret, members, onDone }: { secret: PrivateView; m
 
       <div className="relative mx-auto flex min-h-full max-w-5xl flex-col items-center justify-center gap-8 px-5 py-10 md:flex-row md:gap-14">
         <motion.div
-          className="w-[min(78vw,340px)] shrink-0"
+          className="w-[min(78vw,340px,55dvh)] shrink-0"
           initial={{ y: 80, opacity: 0, rotate: -6 }}
           animate={flipped && evil ? { y: 0, opacity: 1, rotate: [0, -3, 3, -2, 0], x: [0, -8, 8, -4, 0] } : { y: 0, opacity: 1, rotate: flipped ? 0 : -3 }}
           transition={{ duration: flipped ? 0.5 : 1, ease: [0.16, 1, 0.3, 1] }}

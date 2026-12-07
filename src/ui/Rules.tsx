@@ -104,8 +104,8 @@ export function RulesButton({ className = '' }: { className?: string }) {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           >
             <motion.div className="relative mx-auto max-w-4xl px-5 pb-16 pt-6" initial={{ y: 30 }} animate={{ y: 0 }} transition={{ ease: [0.16, 1, 0.3, 1], duration: 0.5 }}>
-              <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-ink/95 px-5 py-3">
-                <h2 className="flex items-baseline gap-3 font-display text-[clamp(2.2rem,7vw,4rem)] uppercase leading-none">
+              <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-ink px-5 py-3">
+                <h2 className="flex items-baseline gap-3 font-display text-[clamp(2.2rem,min(7vw,9dvh),4rem)] uppercase leading-none">
                   How to play <span className="font-jp text-lg text-blood">掟</span>
                 </h2>
                 <button className="grid h-11 w-11 place-items-center text-cream hover:text-lime" onClick={() => setOpen(false)} aria-label="Close rules" autoFocus>
