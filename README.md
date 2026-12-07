@@ -88,6 +88,8 @@ npm start          # production: serves dist/ and the socket server on PORT
 
 ## Deployment
 
+Port on Jinx: 4441 (avalon.futile.studio). Check or pick ports with FRC/port.sh; the full table is in FRC/DEPLOY.md.
+
 A GitHub Action builds the Docker image on every push to `main` and pushes it to `ghcr.io/mayurjivani/avalon`. The image runs the tests during the build, listens on 4441 and keeps state in `/data`. `deploy/compose.yaml` runs it read-only with a 256 MB memory limit, and `deploy/avalon.caddy` puts it behind Caddy with response buffering turned off so votes and reveals reach everyone at once.
 
 ## Project structure
