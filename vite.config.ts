@@ -4,6 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { proxy: { '/socket.io': { target: 'http://localhost:3001', ws: true } } },
+  server: { proxy: { '/socket.io': { target: 'http://localhost:3001', ws: true }, '/auth/club': 'http://localhost:3001' } },
   test: { include: ['tests/**/*.test.ts'] },
 } as any);

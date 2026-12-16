@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useState, type FormEvent } from 'react';
-import { useStore } from '../store.ts';
+import { useStore, club } from '../store.ts';
 import { play } from '../sound.ts';
 import { Glyphs, SoundToggle, Barcode } from '../ui/bits.tsx';
 import { GLYPHS } from '../ui/Icons.tsx';
@@ -174,6 +174,9 @@ export function Landing() {
               <button className="btn btn-blood shrink-0" disabled={!name.trim() || code.length !== 5 || busy}>Join</button>
             </form>
             {urlCode && <p className="mt-3 text-sm font-semibold text-[#5c5244]">You were summoned to room {urlCode}. Choose a name and join.</p>}
+            <p className="mt-3 text-sm font-semibold text-[#5c5244]">
+              {club?.name ? <>Signed in with Futile Club as {club.name}</> : <a className="underline" href="/auth/club/start">Sign in with Futile Club</a>}
+            </p>
           </div>
         </motion.div>
       </section>

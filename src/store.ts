@@ -11,6 +11,18 @@ function token() {
   return t;
 }
 
+/** Set by /auth/club/callback; the Club account is optional. */
+export const club = ((): { sub: string; name: string } | null => {
+  try {
+    return JSON.parse(decodeURIComponent(document.cookie.match(/(?:^|; )avalon_club=([^;]*)/)?.[1] ?? ''));
+  } catch {
+    return null;
+  }
+})();
+const clubResult = new URLSearchParams(location.search).get('club');
+if (clubResult) history.replaceState(null, '', location.pathname);
+if (clubResult === 'ok' && club?.name) localStorage.setItem('avalon:name', club.name.slice(0, 16));
+
 export const socket = io({ auth: { token: token() }, autoConnect: true });
 
 interface Store {
@@ -26,7 +38,7 @@ interface Store {
 export const useStore = create<Store>((set) => ({
   state: null,
   connected: socket.connected,
-  error: null,
+  error: clubResult === 'failed' ? 'Futile Club sign-in did not work. You can still play without it.' : null,
   name: localStorage.getItem('avalon:name') ?? '',
   setName: (name) => {
     localStorage.setItem('avalon:name', name);

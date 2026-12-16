@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { Server, type Socket } from 'socket.io';
 import * as R from './rooms.ts';
+import { clubRoutes } from './club.ts';
+import { createClubSso } from './club-sso.js';
 import type { Ack } from '../shared/protocol.ts';
 
 const PORT = Number(process.env.PORT ?? 3001);
@@ -13,6 +15,12 @@ const HOST_GRACE_MS = Number(process.env.HOST_GRACE_MS ?? 20_000);
 R.load(DATA);
 const app = express();
 app.get('/health', (_req, res) => res.send('ok'));
+// PUBLIC_URL is the origin the browser sees; in dev that is the Vite server, which proxies /auth/club here.
+app.use(clubRoutes(createClubSso({
+  client: 'avalon',
+  publicUrl: process.env.PUBLIC_URL ?? 'http://localhost:5173',
+  clubUrl: process.env.CLUB_URL || undefined,
+})));
 const dist = resolve('dist');
 if (existsSync(dist)) {
   app.use(express.static(dist));
