@@ -5,6 +5,7 @@ import { play } from '../sound.ts';
 import { Glyphs, SoundToggle, Barcode } from '../ui/bits.tsx';
 import { GLYPHS } from '../ui/Icons.tsx';
 import { RulesButton } from '../ui/Rules.tsx';
+import { KnockListen, QrScanner } from '../ui/JoinBy.tsx';
 import hero from '../art/hero.svg';
 import halo from '../art/hero-halo.svg';
 
@@ -15,6 +16,7 @@ export function Landing() {
   const urlCode = location.pathname.match(/^\/r\/([A-Z]{5})$/i)?.[1]?.toUpperCase() ?? '';
   const [code, setCode] = useState(urlCode);
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
 
   const px = useMotionValue(0);
   const py = useMotionValue(0);
@@ -26,13 +28,24 @@ export function Landing() {
   const haloY = useTransform(sy, (v) => v * -18);
   const titleX = useTransform(sx, (v) => v * -8);
 
-  const go = async (e: FormEvent, ev: 'room:create' | 'room:join') => {
-    e.preventDefault();
+  const enter = async (ev: 'room:create' | 'room:join', c: string) => {
     if (busy) return;
     play('paper');
     setBusy(true);
-    await send(ev, { name, code });
+    await send(ev, { name, code: c });
     setBusy(false);
+  };
+  const go = (e: FormEvent, ev: 'room:create' | 'room:join') => {
+    e.preventDefault();
+    enter(ev, code);
+  };
+
+  // code is already shape-checked; a path-only URL keeps us on this origin
+  const found = (c: string) => {
+    setScanning(false);
+    setCode(c);
+    history.replaceState(null, '', `/r/${c}`);
+    if (name.trim()) enter('room:join', c);
   };
 
   return (
@@ -173,6 +186,12 @@ export function Landing() {
               />
               <button className="btn btn-blood shrink-0" disabled={!name.trim() || code.length !== 5 || busy}>Join</button>
             </form>
+            {scanning ? <QrScanner onCode={found} onClose={() => setScanning(false)} /> : (
+              <div className="mt-3 flex items-start gap-2">
+                <button type="button" className="btn btn-ghost btn-sm !text-ink flex-1" onClick={() => setScanning(true)}>Scan QR</button>
+                <KnockListen onCode={found} />
+              </div>
+            )}
             {urlCode && <p className="mt-3 text-sm font-semibold text-[#5c5244]">You were summoned to room {urlCode}. Choose a name and join.</p>}
             <p className="mt-3 text-sm font-semibold text-[#5c5244]">
               {club?.name ? <>Signed in with Futile Club as {club.name}</> : <a className="underline" href="/auth/club/start">Sign in with Futile Club</a>}

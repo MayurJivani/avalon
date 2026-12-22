@@ -10,6 +10,7 @@ import {
 import { Hood, SoundToggle, seatColor, Glyphs } from '../ui/bits.tsx';
 import { Check, Copy, Crown, Door } from '../ui/Icons.tsx';
 import { RulesButton } from '../ui/Rules.tsx';
+import { KnockAnnounce } from '../ui/JoinBy.tsx';
 
 export function Lobby() {
   const { state, send } = useStore();
@@ -64,7 +65,8 @@ export function Lobby() {
             {room.code}<span className="font-jp text-[.3em] tracking-normal text-blood">合言葉</span>
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-start gap-3">
+          <KnockAnnounce code={room.code} />
           <button className="btn btn-cream" onClick={copy}>
             {copied ? <Check size={20} /> : <Copy size={20} />} {copied ? 'Link copied' : 'Copy invite link'}
           </button>
