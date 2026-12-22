@@ -151,6 +151,53 @@ button:disabled { cursor: not-allowed; }
 .btn-ghost:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--color-lime); color: var(--color-lime); }
 .btn-sm { min-height: 2.75rem; font-size: 1rem; padding: .45rem 1rem .35rem; }
 
+/* Futile Club backstage pass */
+.club-pass {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 3.75rem;
+  color: var(--color-cream);
+  background: var(--color-ink);
+  box-shadow: 4px 4px 0 #ff2d87;
+  transform: rotate(.6deg);
+  text-decoration: none;
+  transition: transform .2s var(--ease-out-expo), box-shadow .2s var(--ease-out-expo);
+}
+.club-pass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  mix-blend-mode: overlay;
+  opacity: .35;
+  pointer-events: none;
+}
+.club-stub {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  flex-shrink: 0;
+  border-right: 2px dashed rgb(239 228 200 / .35);
+}
+.club-cat { width: 2.75rem; overflow: visible; rotate: -10deg; transition: rotate .3s var(--ease-out-expo); }
+.club-star { transform-box: fill-box; transform-origin: center; transition: rotate .6s var(--ease-out-expo); }
+.club-body { display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-width: 0; padding: .55rem 1rem .5rem; }
+.club-kicker { font: 700 .62rem/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--color-lime); }
+.club-label { font: 1.3rem/.95 var(--font-display); text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
+a.club-pass:hover { transform: translate(-2px, -2px) rotate(0deg); box-shadow: 7px 7px 0 #ff2d87; }
+a.club-pass:hover .club-cat { rotate: 6deg; }
+a.club-pass:hover .club-star { rotate: 144deg; }
+a.club-pass:active { transform: translate(3px, 3px) rotate(0deg); box-shadow: 1px 1px 0 #ff2d87; transition-duration: .05s; }
+.club-pass.is-member { box-shadow: 4px 4px 0 var(--color-plum); }
+@media (prefers-reduced-motion: reduce) {
+  .club-pass, .club-cat, .club-star { transition: none; }
+  a.club-pass:hover, a.club-pass:active { transform: rotate(.6deg); }
+  a.club-pass:hover .club-cat { rotate: -10deg; }
+  a.club-pass:hover .club-star { rotate: none; }
+}
+
 .field {
   width: 100%;
   min-height: 3.25rem;

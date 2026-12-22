@@ -54,6 +54,16 @@ describe('club sign-in', () => {
     expect(JSON.parse(decodeURIComponent(mine.split(';')[0].slice(CLUB_COOKIE.length + 1)))).toEqual({ sub: 'u-1', name: 'Gawain' });
   });
 
+  it('returns to the room link it started from, never off-site', async () => {
+    for (const [ret, back] of [['/r/ABCDE', '/r/ABCDE'], ['//evil.test', '/'], ['https://evil.test/r/ABCDE', '/']]) {
+      const s = await get(`/auth/club/start?return=${encodeURIComponent(ret)}`);
+      const state = new URL(s.headers.get('location')!).searchParams.get('state')!;
+      const kept = s.headers.getSetCookie().find((c) => c.startsWith('club_return='))!.split(';')[0];
+      const res = await get(`/auth/club/callback?state=${state}&token=${token({ nonce: state })}`, `${STATE_COOKIE}=${state}; ${kept}`);
+      expect(res.headers.get('location')).toBe(`${back}?club=ok`);
+    }
+  });
+
   it('rejects a bad state, a forged token and an error without echoing it', async () => {
     const state = await start();
     const other = await start();

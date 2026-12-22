@@ -1,11 +1,12 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useState, type FormEvent } from 'react';
-import { useStore, club } from '../store.ts';
+import { useStore } from '../store.ts';
 import { play } from '../sound.ts';
 import { Glyphs, SoundToggle, Barcode } from '../ui/bits.tsx';
 import { GLYPHS } from '../ui/Icons.tsx';
 import { RulesButton } from '../ui/Rules.tsx';
 import { KnockListen, QrScanner } from '../ui/JoinBy.tsx';
+import { ClubPass } from '../ui/ClubPass.tsx';
 import hero from '../art/hero.svg';
 import halo from '../art/hero-halo.svg';
 
@@ -154,7 +155,8 @@ export function Landing() {
           <div className="tape -top-3 left-8 rotate-[-6deg]" />
           <div className="tape -top-2 right-10 rotate-[8deg]" />
           <div className="paper torn-a p-6 pt-8 shadow-2xl sm:p-8">
-            <label className="block">
+            <ClubPass join={!!urlCode} />
+            <label className="mt-6 block">
               <span className="font-display text-xl uppercase text-ink">Your name at the table</span>
               <input
                 className="field mt-2"
@@ -193,9 +195,6 @@ export function Landing() {
               </div>
             )}
             {urlCode && <p className="mt-3 text-sm font-semibold text-[#5c5244]">You were summoned to room {urlCode}. Choose a name and join.</p>}
-            <p className="mt-3 text-sm font-semibold text-[#5c5244]">
-              {club?.name ? <>Signed in with Futile Club as {club.name}</> : <a className="underline" href="/auth/club/start">Sign in with Futile Club</a>}
-            </p>
           </div>
         </motion.div>
       </section>
