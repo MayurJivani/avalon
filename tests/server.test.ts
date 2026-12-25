@@ -109,6 +109,23 @@ describe('server: abuse limits', () => {
     expect(b.s.connected).toBe(false);
   });
 
+  it('frees the old room when a socket moves to another one', async () => {
+    const b = await bot();
+    const first = (await b.emit('room:create', { name: 'Hopper' })).code;
+    expect((await b.emit('room:create', { name: 'Hopper' })).ok).toBe(true);
+    const x = await bot();
+    expect((await x.emit('room:join', { code: first, name: 'X' })).error).toMatch(/No room/);
+  });
+
+  it('keeps the seat when the same player opens a second tab', async () => {
+    const { ps, code } = await table(2);
+    const tab = await bot(ps[1].token);
+    expect((await tab.emit('room:join', { code, name: 'P1' })).ok).toBe(true);
+    await tick(700);
+    expect(ps[1].s.connected).toBe(false);
+    expect(ps[0].last!.room.members.map((m) => [m.name, m.connected])).toEqual([['P0', true], ['P1', true]]);
+  });
+
   it('survives malformed payloads', async () => {
     const b = await bot();
     for (const ev of ['room:create', 'room:join', 'game:act']) expect((await b.emit(ev, null)).ok).toBe(false);

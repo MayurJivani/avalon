@@ -64,6 +64,16 @@ function expire(room: R.Room, m: R.Room['members'][number]) {
   if (room.members.length) broadcast(room);
   else R.save(DATA);
 }
+/** A seat no socket holds any more goes offline; `now` skips the grace period, for a player who moved to another room. */
+function release(code: string, id: string, now = false) {
+  const room = R.rooms.get(code);
+  const m = room?.members.find((x) => x.id === id);
+  if (!room || !m || seatedIn(code).some((s) => s.data.id === id)) return;
+  m.connected = false;
+  if (now) return expire(room, m);
+  broadcast(room);
+  setTimeout(() => expire(room, m), HOST_GRACE_MS);
+}
 // Seats restored from disk get the same grace as a fresh disconnect, or nobody could ever start those lobbies.
 setTimeout(() => {
   for (const room of [...R.rooms.values()]) for (const m of [...room.members]) expire(room, m);
@@ -103,11 +113,14 @@ io.on('connection', (socket: Socket) => {
     });
 
   const enter = (room: R.Room, id: string) => {
-    for (const s of seatedIn(room.code)) if (s.id !== socket.id && s.data.id === id) s.disconnect(); // one live socket per seat
-    if (socket.data.code) socket.leave(socket.data.code);
+    const prev = socket.data.code, prevId = socket.data.id;
+    if (prev) socket.leave(prev);
     socket.join(room.code);
     socket.data.code = room.code;
     socket.data.id = id;
+    // one live socket per seat; kicked only after this one joined, so the seat is never seen as empty
+    for (const s of seatedIn(room.code)) if (s.id !== socket.id && s.data.id === id) s.disconnect();
+    if (prev && prev !== room.code) release(prev, prevId, true);
   };
 
   on('room:create', ({ name } = {}) => {
@@ -144,17 +157,7 @@ io.on('connection', (socket: Socket) => {
   on('room:lobby', () => R.backToLobby(current(), socket.data.id));
   on('game:act', ({ action, arg } = {}) => R.act(current(), socket.data.id, String(action), arg));
 
-  socket.on('disconnect', () => {
-    const room = R.rooms.get(socket.data.code);
-    if (!room) return;
-    const m = room.members.find((x) => x.id === socket.data.id);
-    if (!m) return;
-    const stillHere = seatedIn(room.code).some((s) => s.data.id === m.id);
-    if (stillHere) return;
-    m.connected = false;
-    broadcast(room);
-    setTimeout(() => expire(room, m), HOST_GRACE_MS);
-  });
+  socket.on('disconnect', () => release(socket.data.code, socket.data.id));
 });
 
 setInterval(() => R.sweep(6 * 3600_000), 600_000).unref();
