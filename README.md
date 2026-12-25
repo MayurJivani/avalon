@@ -8,7 +8,7 @@
 
 [Play it](https://avalon.futile.studio) · [Futile Studio](https://futile.studio)
 
-![live](https://img.shields.io/badge/live-avalon.futile.studio-c6ff00?style=flat-square&labelColor=0b0b0b) ![React](https://img.shields.io/badge/React-19-0b0b0b?style=flat-square&logo=react) ![Socket.IO](https://img.shields.io/badge/Socket.IO-4-0b0b0b?style=flat-square&logo=socketdotio) ![TypeScript](https://img.shields.io/badge/TypeScript-5-0b0b0b?style=flat-square&logo=typescript) ![last commit](https://img.shields.io/github/last-commit/MayurJivani/avalon?style=flat-square&labelColor=0b0b0b&color=c6ff00)
+![live](https://img.shields.io/badge/live-avalon.futile.studio-c6ff00?style=flat-square&labelColor=0b0b0b) ![React](https://img.shields.io/badge/React-19-0b0b0b?style=flat-square&logo=react) ![Socket.IO](https://img.shields.io/badge/Socket.IO-4-0b0b0b?style=flat-square&logo=socketdotio) ![TypeScript](https://img.shields.io/badge/TypeScript-7-0b0b0b?style=flat-square&logo=typescript) ![last commit](https://img.shields.io/github/last-commit/MayurJivani/avalon?style=flat-square&labelColor=0b0b0b&color=c6ff00)
 
 </div>
 
