@@ -1,30 +1,33 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { io, type Socket } from 'socket.io-client';
 import type { StateMsg } from '../shared/protocol.ts';
 
 const PORT = 39000 + Math.floor(Math.random() * 900);
 const URL = `http://localhost:${PORT}`;
-let srv: ChildProcess;
+const procs: ChildProcess[] = [];
 
-beforeAll(async () => {
-  srv = spawn('node', ['node_modules/tsx/dist/cli.mjs', 'server/index.ts'], {
-    env: { ...process.env, PORT: String(PORT), DATA_DIR: `/tmp/avalon-test-${PORT}`, HOST_GRACE_MS: '300' },
+async function boot(port: number, dataDir: string) {
+  procs.push(spawn('node', ['node_modules/tsx/dist/cli.mjs', 'server/index.ts'], {
+    env: { ...process.env, PORT: String(port), DATA_DIR: dataDir, HOST_GRACE_MS: '300' },
     stdio: 'ignore',
-  });
+  }));
   for (let i = 0; i < 50; i++) {
-    try { if ((await fetch(URL + '/health')).ok) return; } catch { /* booting */ }
+    try { if ((await fetch(`http://localhost:${port}/health`)).ok) return; } catch { /* booting */ }
     await new Promise((r) => setTimeout(r, 200));
   }
   throw new Error('server did not start');
-}, 15000);
-afterAll(() => { srv.kill(); });
+}
+
+beforeAll(() => boot(PORT, `/tmp/avalon-test-${PORT}`), 15000);
+afterAll(() => { procs.forEach((p) => p.kill()); });
 
 interface Bot { s: Socket; token: string; last: StateMsg | null; raw: string[]; emit: (ev: string, arg?: unknown) => Promise<any> }
 const bots: Bot[] = [];
 
-function bot(token = Math.random().toString(36).slice(2).padEnd(20, 'x')): Promise<Bot> {
-  const s = io(URL, { auth: { token }, transports: ['websocket'], forceNew: true });
+function bot(token = Math.random().toString(36).slice(2).padEnd(20, 'x'), url = URL): Promise<Bot> {
+  const s = io(url, { auth: { token }, transports: ['websocket'], forceNew: true });
   const b: Bot = {
     s, token, last: null, raw: [],
     emit: (ev, arg) => new Promise((res) => s.emit(ev, arg, res)),
@@ -209,6 +212,21 @@ describe('server: game actions', () => {
     expect((await ps[0].emit('room:lobby')).ok).toBe(true);
     await tick();
     expect(ps[0].last!.room.members.map((m) => m.name)).toEqual(['P0', 'P1', 'P2', 'P3']);
+  });
+
+  it('frees lobby seats restored from disk whose players never come back', async () => {
+    const port = PORT + 1, dir = `/tmp/avalon-test-${port}`;
+    const seat = (id: string, name: string) => ({ id, name, token: name.padEnd(20, 'x'), connected: true, ready: true });
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(`${dir}/rooms.json`, JSON.stringify([{
+      code: 'QWERT', hostId: 'h', specials: [], game: null, started: 0, touched: Date.now(),
+      members: [seat('h', 'Host'), seat('g', 'Gone')],
+    }]));
+    await boot(port, dir);
+    const host = await bot('Host'.padEnd(20, 'x'), `http://localhost:${port}`);
+    expect((await host.emit('room:join', { code: 'QWERT', name: 'Host' })).ok).toBe(true);
+    await tick(700);
+    expect(host.last!.room.members.map((m) => m.name)).toEqual(['Host']);
   });
 
   it('hands the host to a connected player when the host vanishes mid-game', async () => {

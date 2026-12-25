@@ -45,7 +45,8 @@ export function joinRoom(room: Room, token: string, name: string) {
   const existing = room.members.find((m) => m.token === token);
   if (existing) {
     existing.connected = true;
-    if (name && !room.game) existing.name = name;
+    const taken = room.members.some((m) => m !== existing && m.name.toLowerCase() === name.toLowerCase());
+    if (name && !room.game && !taken) existing.name = name;
     return existing;
   }
   if (room.game) err('This game is already underway.');
@@ -60,7 +61,8 @@ export function joinRoom(room: Room, token: string, name: string) {
 export function leaveRoom(room: Room, id: string) {
   if (room.game && room.game.phase !== 'over') err('You cannot leave mid-game; close the tab to step away.');
   room.members = room.members.filter((m) => m.id !== id);
-  if (room.hostId === id && room.members.length) room.hostId = room.members[0].id;
+  if (!room.members.length) rooms.delete(room.code);
+  else if (room.hostId === id) room.hostId = (room.members.find((m) => m.connected) ?? room.members[0]).id;
 }
 
 /** Hand the crown to the first connected member when the host has gone. */

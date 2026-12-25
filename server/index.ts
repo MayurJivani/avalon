@@ -52,6 +52,19 @@ function broadcast(room: R.Room) {
   R.save(DATA);
 }
 
+/** After the grace period a lobby seat is freed (an empty room closes) and an absent host hands over in game. */
+function expire(room: R.Room, m: R.Room['members'][number]) {
+  if (m.connected || R.rooms.get(room.code) !== room) return;
+  if (!room.game) R.leaveRoom(room, m.id); // stale lobby seats would block the start
+  else R.passHost(room);
+  if (room.members.length) broadcast(room);
+  else R.save(DATA);
+}
+// Seats restored from disk get the same grace as a fresh disconnect, or nobody could ever start those lobbies.
+setTimeout(() => {
+  for (const room of [...R.rooms.values()]) for (const m of [...room.members]) expire(room, m);
+}, HOST_GRACE_MS);
+
 io.on('connection', (socket: Socket) => {
   const token = socket.handshake.auth?.token;
   if (typeof token !== 'string' || token.length < 16 || token.length > 64) return void socket.disconnect();
@@ -134,13 +147,7 @@ io.on('connection', (socket: Socket) => {
     if (stillHere) return;
     m.connected = false;
     broadcast(room);
-    setTimeout(() => {
-      if (m.connected) return;
-      if (!room.game) R.leaveRoom(room, m.id); // stale lobby seats would block the start
-      else R.passHost(room);
-      if (room.members.length) broadcast(room);
-      else R.rooms.delete(room.code);
-    }, HOST_GRACE_MS);
+    setTimeout(() => expire(room, m), HOST_GRACE_MS);
   });
 });
 
