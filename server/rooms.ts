@@ -18,13 +18,16 @@ export interface Room {
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I/O to avoid misreads
+const MAX_ROOMS = 2000; // bounds memory and the rooms.json snapshot
 export const rooms = new Map<string, Room>();
 
+// control, zero-width and bidi-override characters would let a name hide or impersonate another
 export const cleanName = (n: unknown) =>
-  typeof n === 'string' ? n.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 16) : '';
+  typeof n === 'string' ? n.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim().slice(0, 16) : '';
 const err = (e: string) => { throw new Error(e); };
 
 export function createRoom(token: string, name: string): Room {
+  if (rooms.size >= MAX_ROOMS) err('Every table is taken right now. Try again in a while.');
   let code: string;
   do code = Array.from({ length: 5 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
   while (rooms.has(code));
@@ -77,7 +80,9 @@ export function setSpecials(room: Room, by: string, specials: unknown) {
   requireHost(room, by);
   if (room.game) err('The game has started.');
   if (!Array.isArray(specials) || specials.some((s) => !ALL_SPECIALS.includes(s))) err('Unknown role.');
-  room.specials = specials as SpecialRole[];
+  const list = specials as SpecialRole[];
+  if (new Set(list).size !== list.length) err('Duplicate roles.');
+  room.specials = list;
 }
 
 export function startGame(room: Room, by: string) {
@@ -114,7 +119,7 @@ export function act(room: Room, by: string, action: string, arg: unknown) {
     quest: () => playCard(g, by, arg as boolean),
     assassinate: () => assassinate(g, by, arg as string),
   };
-  const e = fns[action] ? fns[action]() : 'Unknown action.';
+  const e = Object.hasOwn(fns, action) ? fns[action]() : 'Unknown action.';
   if (e) err(e);
 }
 

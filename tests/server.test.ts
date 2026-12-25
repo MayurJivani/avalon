@@ -83,6 +83,36 @@ describe('server: rooms', () => {
   });
 });
 
+describe('server: abuse limits', () => {
+  it('sends security headers', async () => {
+    const res = await fetch(URL + '/health');
+    expect(res.headers.get('content-security-policy')).toMatch(/default-src 'self'.*frame-ancestors 'none'/);
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('x-powered-by')).toBeNull();
+  });
+
+  it('throttles an event flood per connection', async () => {
+    const b = await bot();
+    const replies = await Promise.all(Array.from({ length: 30 }, () => b.emit('room:ready', true)));
+    expect(replies.filter((r) => r.error === 'Slow down a little.').length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('drops a connection that keeps guessing room codes', async () => {
+    const b = await bot();
+    for (let i = 0; i < 9; i++) expect((await b.emit('room:join', { code: 'ZZZZZ', name: 'G' })).error).toMatch(/No room/);
+    expect(b.s.connected).toBe(true);
+    await b.emit('room:join', { code: 'ZZZZZ', name: 'G' });
+    await tick();
+    expect(b.s.connected).toBe(false);
+  });
+
+  it('survives malformed payloads', async () => {
+    const b = await bot();
+    for (const ev of ['room:create', 'room:join', 'game:act']) expect((await b.emit(ev, null)).ok).toBe(false);
+    expect((await b.emit('room:ready', true)).error).toMatch(/not in a room/);
+  });
+});
+
 describe('server: secrecy', () => {
   it('never broadcasts another player\'s role, vote or card before the end', async () => {
     const { ps } = await table(7, ['merlin', 'percival', 'assassin', 'morgana', 'mordred']);

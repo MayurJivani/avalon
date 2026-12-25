@@ -14,6 +14,20 @@ const HOST_GRACE_MS = Number(process.env.HOST_GRACE_MS ?? 20_000);
 
 R.load(DATA);
 const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.set({
+    // blob: is Knock's AudioWorklet module; data: is the grain texture and the fonts and images Vite inlines;
+    // 'unsafe-inline' styles because Motion injects <style> tags at runtime
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+      + "frame-ancestors 'none'; form-action 'self'",
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
+  });
+  next();
+});
 app.get('/health', (_req, res) => res.send('ok'));
 // PUBLIC_URL is the origin the browser sees; in dev that is the Vite server, which proxies /auth/club here.
 app.use(clubRoutes(createClubSso({
@@ -27,7 +41,9 @@ if (existsSync(dist)) {
   app.get('/{*path}', (req, res, next) => (extname(req.path) ? next() : res.sendFile(resolve(dist, 'index.html'))));
 }
 const http = createServer(app);
-const io = new Server(http, { cors: { origin: process.env.CORS_ORIGIN ?? false } });
+const io = new Server(http, { cors: { origin: process.env.CORS_ORIGIN ?? false }, maxHttpBufferSize: 10_000 });
+// Per connection: a burst of 20 events refilling at 4/s, and 10 wrong room codes before the socket is dropped.
+const BURST = 20, REFILL_MS = 250, MAX_MISSES = 10;
 
 function broadcast(room: R.Room) {
   room.touched = Date.now();
@@ -40,6 +56,16 @@ io.on('connection', (socket: Socket) => {
   const token = socket.handshake.auth?.token;
   if (typeof token !== 'string' || token.length < 16 || token.length > 64) return void socket.disconnect();
 
+  let budget = BURST, refilled = Date.now(), misses = 0;
+  const allow = () => {
+    const now = Date.now();
+    budget = Math.min(BURST, budget + (now - refilled) / REFILL_MS);
+    refilled = now;
+    if (budget < 1) return false;
+    budget--;
+    return true;
+  };
+
   const current = (): R.Room => {
     const room = R.rooms.get(socket.data.code);
     if (!room) throw new Error('You are not in a room.');
@@ -49,6 +75,7 @@ io.on('connection', (socket: Socket) => {
   const on = (ev: string, fn: (arg: any) => R.Room | void) =>
     socket.on(ev, (arg: unknown, ack?: Ack) => {
       const reply: Ack = typeof ack === 'function' ? ack : () => {};
+      if (!allow()) return reply({ ok: false, error: 'Slow down a little.' });
       try {
         const room = fn(arg) ?? current();
         broadcast(room);
@@ -65,16 +92,19 @@ io.on('connection', (socket: Socket) => {
     socket.data.id = id;
   };
 
-  on('room:create', ({ name }) => {
+  on('room:create', ({ name } = {}) => {
     const n = R.cleanName(name);
     if (!n) throw new Error('Choose a name first.');
     const room = R.createRoom(token, n);
     enter(room, room.hostId);
     return room;
   });
-  on('room:join', ({ code, name }) => {
+  on('room:join', ({ code, name } = {}) => {
     const room = R.rooms.get(String(code ?? '').toUpperCase().trim());
-    if (!room) throw new Error('No room with that code. Check the letters.');
+    if (!room) {
+      if (++misses >= MAX_MISSES) setImmediate(() => socket.disconnect());
+      throw new Error('No room with that code. Check the letters.');
+    }
     enter(room, R.joinRoom(room, token, R.cleanName(name)).id);
     return room;
   });
@@ -86,13 +116,14 @@ io.on('connection', (socket: Socket) => {
     return room;
   });
   on('room:ready', (ready) => {
-    const m = current().members.find((x) => x.id === socket.data.id)!;
+    const m = current().members.find((x) => x.id === socket.data.id);
+    if (!m) throw new Error('You are not seated here.');
     m.ready = !!ready;
   });
   on('room:specials', (s) => R.setSpecials(current(), socket.data.id, s));
   on('room:start', () => R.startGame(current(), socket.data.id));
   on('room:lobby', () => R.backToLobby(current(), socket.data.id));
-  on('game:act', ({ action, arg }) => R.act(current(), socket.data.id, String(action), arg));
+  on('game:act', ({ action, arg } = {}) => R.act(current(), socket.data.id, String(action), arg));
 
   socket.on('disconnect', () => {
     const room = R.rooms.get(socket.data.code);
