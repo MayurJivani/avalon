@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from './store.ts';
 import { Landing } from './screens/Landing.tsx';
 import { Lobby } from './screens/Lobby.tsx';
@@ -12,6 +12,16 @@ export function App() {
   const { state, connected } = useStore();
   const [, bump] = useState(0);
   const inRoomUrl = /^\/r\/[A-Z]{5}$/i.test(location.pathname);
+
+  // a background tab tells its player when the table is waiting on them
+  const g = state?.room.game, me = state?.me ?? '', sec = state?.secret;
+  const myMove = !!g && !!sec && ((g.phase === 'propose' && g.leader === me)
+    || (g.phase === 'vote' && sec.myVote === null)
+    || (g.phase === 'quest' && !!g.team?.includes(me) && sec.myCard === null)
+    || (g.phase === 'assassin' && sec.role === 'assassin'));
+  useEffect(() => {
+    document.title = myMove ? '● Your move · AVALON' : state ? `AVALON · ${state.room.code}` : 'AVALON · Loyalty is a lie';
+  }, [myMove, state?.room.code]);
 
   let screen: React.ReactNode;
   if (!state) {
