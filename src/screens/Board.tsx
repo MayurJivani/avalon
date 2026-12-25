@@ -93,7 +93,7 @@ function Seat({ m, index, g, me, secret, selected, selectable, onPick }: SeatPro
       disabled={!selectable}
       onClick={() => { play('click'); onPick(); }}
       aria-pressed={selectable ? selected : undefined}
-      aria-label={`${m.name}${m.id === me ? ' (you)' : ''}${g.leader === m.id ? ', leader' : ''}${onTeam ? ', on the team' : ''}${!m.connected ? ', disconnected' : ''}`}
+      aria-label={`${m.name}${m.id === me ? ' (you)' : ''}${g.leader === m.id ? ', leader' : ''}${onTeam ? ', on the team' : ''}${status === 'sealed' ? ', voted' : status === 'played' ? ', card played' : ''}${!m.connected ? ', disconnected' : ''}`}
       className="group relative w-full max-w-[7.5rem] text-left disabled:cursor-default lg:w-[7rem]"
       whileHover={selectable ? { y: -4 } : undefined}
       whileTap={selectable ? { scale: 0.95 } : undefined}
