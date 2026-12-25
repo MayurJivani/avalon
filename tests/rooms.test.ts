@@ -49,6 +49,20 @@ describe('rooms: seats', () => {
     expect(room.hostId).toBe(here.id);
   });
 
+  it('the host can abandon a game only while a seat is empty', () => {
+    const room = R.createRoom(tok('a'), 'Host');
+    const names = ['B', 'C', 'D', 'E'];
+    const others = names.map((n, i) => R.joinRoom(room, tok(String(i)), n));
+    others.forEach((m) => (m.ready = true));
+    R.startGame(room, room.hostId);
+    expect(() => R.backToLobby(room, room.hostId)).toThrow(/Finish the game/);
+    others[0].connected = false;
+    expect(() => R.backToLobby(room, others[1].id)).toThrow(/Only the host/);
+    R.backToLobby(room, room.hostId);
+    expect(room.game).toBeNull();
+    expect(room.members.map((m) => m.name)).toEqual(['Host', 'C', 'D', 'E']);
+  });
+
   it('closes a room when the last player leaves', () => {
     const room = R.createRoom(tok('a'), 'Host');
     R.leaveRoom(room, room.hostId);

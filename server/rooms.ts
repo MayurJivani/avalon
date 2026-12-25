@@ -107,7 +107,8 @@ export function startGame(room: Room, by: string) {
 
 export function backToLobby(room: Room, by: string) {
   requireHost(room, by);
-  if (room.game && room.game.phase !== 'over') err('Finish the game first.');
+  // a player who never comes back would stall the game forever, so the host may abandon it then
+  if (room.game && room.game.phase !== 'over' && room.members.every((m) => m.connected)) err('Finish the game first.');
   room.game = null;
   room.members = room.members.filter((m) => m.connected); // seats lost during the game would block the next start
   room.members.forEach((m) => (m.ready = m.id === room.hostId));

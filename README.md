@@ -46,6 +46,7 @@ There is a rules page in the app with the quest sizes and every role.
 - Rooms survive a server restart. They are saved to a JSON file and cleaned up after 6 idle hours.
 - Refreshing or reconnecting puts you back in the same seat with the same role (tied to a token in your browser).
 - If the host drops mid-game, the crown passes to the next connected player after a grace period.
+- If a player drops out for good mid-game, the host can end the game and take the table back to the lobby.
 - The server only ever sends each player what they are allowed to know. Votes stay secret until everyone has voted, and quest cards only show the fail count.
 - All sound is synthesised with WebAudio, and it stays off until a player turns it on.
 - Respects reduced motion settings.

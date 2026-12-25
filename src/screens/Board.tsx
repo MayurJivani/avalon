@@ -2,7 +2,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import type { PublicGame, PrivateView, Proposal, Quest } from '../../shared/engine.ts';
 import type { Member, RoomView } from '../../shared/protocol.ts';
-import { act } from '../store.ts';
+import { act, useStore } from '../store.ts';
 import { play } from '../sound.ts';
 import { ROLES } from '../roles.ts';
 import { Card } from '../ui/Card.tsx';
@@ -381,6 +381,8 @@ export function Board({ room, me, secret }: { room: RoomView; me: string; secret
   const myIdx = g.seats.indexOf(me);
   const n = seated.length;
   const seatIndex = (id: string) => room.members.findIndex((m) => m.id === id);
+  const gone = seated.filter((m) => !m.connected).map((m) => m.name);
+  const send = useStore((s) => s.send);
 
   return (
     <main className="relative mx-auto flex min-h-[100dvh] max-w-[1500px] flex-col px-3 pb-6 pt-3 md:px-6">
@@ -430,6 +432,12 @@ export function Board({ room, me, secret }: { room: RoomView; me: string; secret
           {/* action */}
           <div className="sticky bottom-0 z-20 -mx-3 border-t-2 border-plum bg-ink/95 px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:border-2 md:bg-soot md:p-6">
             <AnimatePresence mode="wait"><Dock g={g} me={me} secret={secret} names={names} pick={pick} clearPick={() => setPick([])} /></AnimatePresence>
+            {room.hostId === me && gone.length > 0 && (
+              <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-bone" role="status">
+                {gone.join(', ')} dropped out. Wait for them, or
+                <button className="btn btn-ghost btn-sm" onClick={() => confirm('End this game for everyone and go back to the lobby?') && send('room:lobby')}>End game</button>
+              </p>
+            )}
           </div>
         </div>
 
