@@ -1,6 +1,6 @@
 import express from 'express';
 import { createServer } from 'node:http';
-import { resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { Server, type Socket } from 'socket.io';
 import * as R from './rooms.ts';
@@ -24,7 +24,7 @@ app.use(clubRoutes(createClubSso({
 const dist = resolve('dist');
 if (existsSync(dist)) {
   app.use(express.static(dist));
-  app.get('*', (_req, res) => res.sendFile(resolve(dist, 'index.html')));
+  app.get('/{*path}', (req, res, next) => (extname(req.path) ? next() : res.sendFile(resolve(dist, 'index.html'))));
 }
 const http = createServer(app);
 const io = new Server(http, { cors: { origin: process.env.CORS_ORIGIN ?? false } });

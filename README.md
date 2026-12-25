@@ -52,8 +52,8 @@ There is a rules page in the app with the quest sizes and every role.
 
 ## Stack
 
-- React 19, Vite 6, Tailwind 4, Motion, Zustand
-- Node 20, Express, Socket.IO 4, run with tsx
+- React 19, Vite 8, Tailwind 4, Motion, Zustand
+- Node 26, Express 5, Socket.IO 4, run with tsx
 - Vitest for the game engine and server tests
 - Game rules live in `shared/` and are used by both server and client
 
