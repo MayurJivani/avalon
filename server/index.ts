@@ -37,6 +37,7 @@ app.use(clubRoutes(createClubSso({
 })));
 const dist = resolve('dist');
 if (existsSync(dist)) {
+  app.use('/assets', express.static(resolve(dist, 'assets'), { immutable: true, maxAge: '1y' })); // hashed names
   app.use(express.static(dist));
   app.get('/{*path}', (req, res, next) => (extname(req.path) ? next() : res.sendFile(resolve(dist, 'index.html'))));
 }
@@ -45,10 +46,13 @@ const io = new Server(http, { cors: { origin: process.env.CORS_ORIGIN ?? false }
 // Per connection: a burst of 20 events refilling at 4/s, and 10 wrong room codes before the socket is dropped.
 const BURST = 20, REFILL_MS = 250, MAX_MISSES = 10;
 
+/** Sockets seated in a room, through Socket.IO's room index instead of a scan of every connection. */
+const seatedIn = (code: string) =>
+  [...io.sockets.adapter.rooms.get(code) ?? []].map((id) => io.sockets.sockets.get(id)!).filter((s) => s?.data.code === code);
+
 function broadcast(room: R.Room) {
   room.touched = Date.now();
-  for (const s of io.sockets.sockets.values())
-    if (s.data.code === room.code) s.emit('state', R.stateFor(room, s.data.id));
+  for (const s of seatedIn(room.code)) s.emit('state', R.stateFor(room, s.data.id));
   R.save(DATA);
 }
 
@@ -99,8 +103,9 @@ io.on('connection', (socket: Socket) => {
     });
 
   const enter = (room: R.Room, id: string) => {
-    for (const s of io.sockets.sockets.values()) // one live socket per seat
-      if (s.id !== socket.id && s.data.code === room.code && s.data.id === id) s.disconnect();
+    for (const s of seatedIn(room.code)) if (s.id !== socket.id && s.data.id === id) s.disconnect(); // one live socket per seat
+    if (socket.data.code) socket.leave(socket.data.code);
+    socket.join(room.code);
     socket.data.code = room.code;
     socket.data.id = id;
   };
@@ -124,6 +129,7 @@ io.on('connection', (socket: Socket) => {
   on('room:leave', () => {
     const room = current();
     R.leaveRoom(room, socket.data.id);
+    socket.leave(room.code);
     socket.data.code = null;
     socket.emit('left');
     return room;
@@ -143,7 +149,7 @@ io.on('connection', (socket: Socket) => {
     if (!room) return;
     const m = room.members.find((x) => x.id === socket.data.id);
     if (!m) return;
-    const stillHere = [...io.sockets.sockets.values()].some((s) => s.data.code === room.code && s.data.id === m.id);
+    const stillHere = seatedIn(room.code).some((s) => s.data.id === m.id);
     if (stillHere) return;
     m.connected = false;
     broadcast(room);

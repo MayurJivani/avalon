@@ -1,4 +1,5 @@
-import { broadcast, listen } from './vendor/knock/index.js';
+// Knock loads only when someone taps Announce or Listen.
+const knock = () => import('./vendor/knock/index.js');
 
 // Eight tones from 18kHz, above almost everyone's hearing. Firefox resamples the mic to 32kHz and cannot hear it.
 const CONFIG = { baseHz: 18000, spacingHz: 125, syncHz: 19125, symbolMs: 30, syncSymbols: 3 };
@@ -8,12 +9,12 @@ const VOLUME = 0.2;
 export const CODE = /^[A-HJ-NP-Z]{5}$/;
 
 export async function announceRoom(code: string) {
-  const tx = await broadcast(code.toUpperCase(), { ...CONFIG, volume: VOLUME });
+  const tx = await (await knock()).broadcast(code.toUpperCase(), { ...CONFIG, volume: VOLUME });
   return { stop: () => tx.stop() };
 }
 
 export async function listenForRoom(onCode: (code: string) => void) {
-  const rx = await listen((bytes) => {
+  const rx = await (await knock()).listen((bytes: Uint8Array) => {
     // anyone with a speaker can transmit, so shape-check before joining
     const text = new TextDecoder().decode(bytes).trim().toUpperCase();
     if (CODE.test(text)) onCode(text);
