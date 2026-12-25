@@ -25,7 +25,7 @@ function Shell({ onClose, children, label }: { onClose: () => void; children: Re
       onClick={onClose}
     >
       <div className="w-full max-w-4xl py-8 text-center">{children}</div>
-      <span className="label absolute bottom-4 left-1/2 -translate-x-1/2">Tap anywhere to continue</span>
+      <span className="label absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">Tap anywhere to continue</span>
     </motion.div>
   );
 }

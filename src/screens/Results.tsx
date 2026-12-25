@@ -124,19 +124,19 @@ export function Results({ room, me }: { room: RoomView; me: string }) {
             </section>
 
             <section className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.4fr]" aria-label="History">
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-display text-3xl uppercase">The quests</h2>
                 <ol className="mt-4 flex flex-col gap-2">
                   {g.quests.map((q, i) => (
                     <li key={i} className={`flex items-center justify-between gap-3 px-3 py-2 ${q.result === 'success' ? 'bg-[#9fbf7a] text-ink' : q.result === 'fail' ? 'bg-crimson text-[#fff4ea]' : good ? 'bg-black/5' : 'bg-white/5'}`}>
                       <span className="shrink-0 whitespace-nowrap font-display text-xl uppercase">Quest {i + 1}</span>
-                      <span className="text-sm">{q.team ? q.team.map(names).join(', ') : 'Not attempted'}</span>
+                      <span className="flex-1 text-sm">{q.team ? q.team.map(names).join(', ') : 'Not attempted'}</span>
                       <span className="shrink-0 whitespace-nowrap font-display uppercase">{q.result ? `${q.result} · ${q.fails} fail${q.fails === 1 ? '' : 's'}` : ''}</span>
                     </li>
                   ))}
                 </ol>
               </div>
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-display text-3xl uppercase">Every vote</h2>
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full min-w-[28rem] text-sm tabular">
